@@ -155,54 +155,6 @@ terminal running the upgrade, like **Update system** in the panel.
 The upgrade terminal sends `check after-update` when the upgrade ends. That
 check confirms the upgrade with a notification once nothing is left to update.
 
-## Notes
-
-- **The check.** `xbps-install -Mun` is a dry run of a full system upgrade that
-  needs no root. `-M` downloads each repository index into memory (a few MiB
-  per repository and check) and writes nothing to disk. A local
-  `xbps-query -l` adds the installed versions and descriptions to the list.
-- **Upgrades from anywhere.** The plugin checks again shortly after
-  `/var/db/xbps/pkgdb-*.plist` changes, so the count drops right after you
-  upgrade, however you did it.
-- **XBPS first.** While `xbps` itself is outdated, `xbps-install` refuses every
-  other update and its dry run lists only `xbps`. The plugin says so, and the
-  upgrade command updates `xbps` first and the rest right after.
-- **Held packages** (`xbps-pkgdb -m hold`) are not counted; the panel mentions
-  them.
-- **Notifications.** New updates are announced right away. While announced
-  updates are still pending, newer ones (Void publishes updates many times a
-  day) are announced at most every 6 hours. A Noctalia restart, e.g. a new
-  login, reminds you once.
-- **Failed checks.** The last known list stays on screen with the error, and the
-  check is retried after 5 minutes, then 10, 20, 40, never less often than the
-  check interval. When every repository is unreachable, XBPS still exits with
-  success and an empty plan, so the plugin treats that as a failed check, never
-  as "up to date". When XBPS prints a plan but reports a problem too (one mirror
-  unreachable, not enough disk space), the list is shown with a warning. A check
-  that has not come back after 2.5 minutes is abandoned, and checking carries
-  on.
-- **Processes, files and network.** The plugin starts `xbps-install` and
-  `xbps-query`, and for the upgrade a terminal running `sh -lc` with the
-  upgrade command followed by
-  `noctalia msg plugin gluow3377/xbps-notify:service all check after-update`.
-  It reads `/var/db/xbps`, writes no files and makes no network requests of its
-  own; only XBPS contacts the repository mirrors.
-
-## Development
-
-- `xbps-notify/` is the plugin: `plugin.toml`, the Luau entries, the
-  translations, the README shown in the Noctalia plugin store, the thumbnail
-  and a copy of the license. Noctalia installs only this directory.
-- `catalog.toml` is the catalog Noctalia reads when this repository is added as
-  a plugin source. It repeats the metadata of `xbps-notify/plugin.toml`.
-- The version follows `MAJOR.MINOR.PATCH` and is set in both
-  `xbps-notify/plugin.toml` and `catalog.toml`. Noctalia offers an update when
-  the version in the catalog differs from the installed one, so every change
-  bumps it in both files: PATCH for fixes, MINOR for new features, MAJOR for
-  changes that break existing settings or behavior.
-- `xbps-notify/README.md` has the same sections as this file, without the
-  picture, installation, development and license parts. Keep both in sync.
-
 ## License
 
 Released under the [MIT License](LICENSE).
